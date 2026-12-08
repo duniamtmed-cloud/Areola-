@@ -242,6 +242,8 @@ const goalsKey="areola_daily_goals_v1";let dailyGoals={};try{dailyGoals=JSON.par
 const localDateKey=(d)=>{let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`};
 let selectedDay=localDateKey(new Date()),calendarMonth=new Date();calendarMonth.setDate(1);
 const saveGoals=()=>localStorage.setItem(goalsKey,JSON.stringify(dailyGoals));
+let selected=0;
+const $=id=>document.getElementById(id),save=()=>localStorage.setItem(key,JSON.stringify(state)),k=(s,i)=>s+"_"+i;
 function dateLabel(key){let [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
 function renderGoals(){let items=dailyGoals[selectedDay]||[];$("goalsDateLabel").textContent=dateLabel(selectedDay);$("goalList").innerHTML=items.map((g,i)=>`<div class="goal-row ${g.done?"done":""}"><input type="checkbox" data-goal-check="${i}" ${g.done?"checked":""}><input type="text" data-goal-text="${i}" value="${escapeHTML(g.text||"")}" aria-label="Meta ${i+1}"><button class="goal-delete" type="button" data-goal-delete="${i}" aria-label="Eliminar meta">×</button></div>`).join("")||'<span class="tag">Aún no has añadido metas.</span>';
  document.querySelectorAll("[data-goal-check]").forEach(el=>el.onchange=()=>{items[+el.dataset.goalCheck].done=el.checked;dailyGoals[selectedDay]=items;saveGoals();renderGoals()});
@@ -263,8 +265,6 @@ if(!state._oncoBladderSplitV1){
  state._oncoBladderSplitV1=true;
  try{localStorage.setItem(key,JSON.stringify(state))}catch(e){}
 }
-let selected=0;
-const $=id=>document.getElementById(id),save=()=>localStorage.setItem(key,JSON.stringify(state)),k=(s,i)=>s+"_"+i;
 function roundCount(s,i){return s.name==="Digestivo" && i>=43 ? 3 : 7}
 function get(s,i){let d=state[k(s,i)]||{rounds:Array(roundCount(s,i)).fill(false)};let count=roundCount(s,i);if(!Array.isArray(d.rounds))d.rounds=Array(count).fill(false);if(d.rounds.length>count)d.rounds=d.rounds.slice(0,count);while(d.rounds.length<count)d.rounds.push(false);return d}
 function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
