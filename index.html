@@ -12,22 +12,36 @@
 @media (orientation:landscape){
   html,body{min-height:100%;height:100%;}
   .app{max-width:none;width:100%;min-height:100dvh;padding:12px 18px;display:flex;flex-direction:column;}
-  .workspace{display:grid;grid-template-columns:minmax(220px,27vw) minmax(0,1fr);gap:16px;align-items:start;}
-  .sidebar{min-width:0;position:sticky;top:8px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;}
-  .study-column{min-width:0;max-height:calc(100dvh - 24px);overflow-y:auto;}
+  .workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;height:calc(100dvh - 24px);min-height:0;}
+  .sidebar,.study-column,.right-column{min-width:0;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:0 3px 12px;}
+  .sidebar{position:sticky;top:8px;align-self:start;}
+  .study-column{height:100%;}
+  .right-column{position:sticky;top:8px;align-self:start;}
   .sidebar .hero img{max-width:100%;height:auto;object-fit:contain;}
+  .right-column .card{padding:12px;margin:0 0 12px}
+  .calendar-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+  .calendar-head button{border:1px solid var(--line);background:white;border-radius:8px;padding:5px 9px;color:var(--ink)}
+  .calendar-title{font-weight:700;font-size:14px;text-transform:capitalize}
+  .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+  .calendar-weekday{font-size:10px;color:var(--muted);padding:3px 0}
+  .calendar-day{border:1px solid transparent;background:white;border-radius:8px;min-width:0;padding:6px 0;font:12px system-ui;color:var(--ink);position:relative}
+  .calendar-day.other{opacity:.3}.calendar-day.selected{background:#fff0f7;border-color:#c18ab1;font-weight:800}.calendar-day.has-activity:after{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:#79b98c;bottom:2px;left:calc(50% - 2px)}
+  .goal-list{display:flex;flex-direction:column;gap:7px;margin:8px 0}.goal-row{display:flex;align-items:center;gap:6px;font-size:12px}.goal-row input[type=checkbox]{accent-color:#79b98c}.goal-row input[type=text]{min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:7px;font:12px system-ui;background:#fff;color:var(--ink)}.goal-row.done input[type=text]{text-decoration:line-through;opacity:.65}.goal-delete{border:0;background:transparent;color:var(--muted);font-size:17px;padding:2px 5px}
+  .goal-add{display:flex;gap:5px}.goal-add input{min-width:0;flex:1;border:1px solid var(--line);border-radius:8px;padding:8px;font:12px system-ui}.goal-add button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px 9px}
+  .day-activity{font-size:12px;line-height:1.4}.day-activity-item{padding:6px 0;border-bottom:1px solid var(--line)}.day-activity-item:last-child{border:0}
 }
 @media (orientation:portrait){
   .workspace{display:block}
   .sidebar,.study-column{max-height:none;overflow:visible;position:static}
 }
 /* Respaldo para navegadores Android que reportan mal orientation:landscape. */
-html.is-landscape .workspace{display:grid;grid-template-columns:minmax(220px,27vw) minmax(0,1fr);gap:16px;align-items:start}
+html.is-landscape .workspace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;height:calc(100dvh - 24px);min-height:0}
 html.is-landscape .app{max-width:none;width:100%;min-height:100dvh;padding:12px 18px;display:flex;flex-direction:column}
-html.is-landscape .sidebar{min-width:0;position:sticky;top:8px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto}
-html.is-landscape .study-column{min-width:0;max-height:calc(100dvh - 24px);overflow-y:auto}
+html.is-landscape .sidebar,html.is-landscape .study-column,html.is-landscape .right-column{min-width:0;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:0 3px 12px}
+html.is-landscape .sidebar,html.is-landscape .right-column{position:sticky;top:8px;align-self:start}
+html.is-landscape .study-column{height:100%}
 html.is-portrait .workspace{display:block}
-html.is-portrait .sidebar,html.is-portrait .study-column{max-height:none;overflow:visible;position:static}
+html.is-portrait .sidebar,html.is-portrait .study-column,html.is-portrait .right-column{max-height:none;overflow:visible;position:static}
 </style></head><body><main class="app">
 <section id="installHelp" class="card" style="display:none;text-align:center">
 <b>Instala Areola en tu móvil</b><p class="tag">Abre el menú del navegador y pulsa «Añadir a pantalla de inicio» o «Instalar aplicación».</p>
@@ -46,8 +60,25 @@ html.is-portrait .sidebar,html.is-portrait .study-column{max-height:none;overflo
 <section class="card"><h2>Asignaturas</h2><div class="subjects" id="subjects"></div></section>
 <section class="card"><h2 id="subjectname">Digestivo</h2><div class="tag" id="subpercent">Progreso de la asignatura</div><div class="bar"><div class="fill" id="subbar"></div></div><input class="search" id="search" placeholder="Buscar tema…" style="margin-top:14px"><div id="topics"></div></section>
 </section>
+<aside class="right-column">
+  <section class="card">
+    <h2>Metas del día</h2>
+    <div class="tag" id="goalsDateLabel"></div>
+    <div class="goal-list" id="goalList"></div>
+    <div class="goal-add"><input id="newGoal" type="text" placeholder="Añadir una meta…"><button type="button" id="addGoal">＋</button></div>
+  </section>
+  <section class="card">
+    <h2>Calendario</h2>
+    <div class="calendar-head"><button type="button" id="prevMonth" aria-label="Mes anterior">‹</button><div class="calendar-title" id="calendarTitle"></div><button type="button" id="nextMonth" aria-label="Mes siguiente">›</button></div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </section>
+  <section class="card">
+    <h2 id="activityTitle">Vueltas del día</h2>
+    <div class="day-activity" id="dayActivity"><span class="tag">Selecciona un día para consultar lo que has marcado.</span></div>
+  </section>
+</aside>
 </div>
-<div class="foot">Las marcas se guardan en este navegador y dispositivo. Cada tema tiene siete casillas. Canciones: títulos y artistas, sin letras.</div>
+<div class="foot">Las marcas se guardan en este navegador y dispositivo. Cada tema tiene sus vueltas correspondientes. Canciones: títulos y artistas, sin letras.</div>
 <dialog id="noteDialog" class="note-dialog">
   <h2 id="noteTitle">Notas de la vuelta</h2>
   <p class="tag">Apunta qué has hecho, qué te ha costado o qué quieres repasar en esta vuelta.</p>
@@ -207,6 +238,23 @@ jokes.unshift(
  ]]
 );
 const key="areolaTracker_v3";let state={};try{state=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+const goalsKey="areola_daily_goals_v1";let dailyGoals={};try{dailyGoals=JSON.parse(localStorage.getItem(goalsKey)||"{}")}catch(e){}
+const localDateKey=(d)=>{let y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return `${y}-${m}-${day}`};
+let selectedDay=localDateKey(new Date()),calendarMonth=new Date();calendarMonth.setDate(1);
+const saveGoals=()=>localStorage.setItem(goalsKey,JSON.stringify(dailyGoals));
+function dateLabel(key){let [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function renderGoals(){let items=dailyGoals[selectedDay]||[];$("goalsDateLabel").textContent=dateLabel(selectedDay);$("goalList").innerHTML=items.map((g,i)=>`<div class="goal-row ${g.done?"done":""}"><input type="checkbox" data-goal-check="${i}" ${g.done?"checked":""}><input type="text" data-goal-text="${i}" value="${escapeHTML(g.text||"")}" aria-label="Meta ${i+1}"><button class="goal-delete" type="button" data-goal-delete="${i}" aria-label="Eliminar meta">×</button></div>`).join("")||'<span class="tag">Aún no has añadido metas.</span>';
+ document.querySelectorAll("[data-goal-check]").forEach(el=>el.onchange=()=>{items[+el.dataset.goalCheck].done=el.checked;dailyGoals[selectedDay]=items;saveGoals();renderGoals()});
+ document.querySelectorAll("[data-goal-text]").forEach(el=>el.onchange=()=>{items[+el.dataset.goalText].text=el.value;dailyGoals[selectedDay]=items;saveGoals();renderCalendar()});
+ document.querySelectorAll("[data-goal-delete]").forEach(el=>el.onclick=()=>{items.splice(+el.dataset.goalDelete,1);dailyGoals[selectedDay]=items;saveGoals();renderGoals();renderCalendar()});
+}
+function roundsOnDay(day){let found=[];for(const subj of subjects){subj.topics.forEach((topic,i)=>{let d=get(subj.name,i);(d.roundDates||[]).forEach((date,j)=>{if(date===day)found.push({subject:subj.name,topic,round:j+1})})})}return found}
+function renderActivity(){let found=roundsOnDay(selectedDay);$("activityTitle").textContent="Vueltas · "+new Date(...selectedDay.split("-").map((v,i)=>i===1?Number(v)-1:Number(v))).toLocaleDateString("es-ES",{day:"numeric",month:"short"});$("dayActivity").innerHTML=found.length?found.map(x=>`<div class="day-activity-item"><b>${escapeHTML(x.subject)}</b> · ${escapeHTML(x.topic)}<div class="tag">Vuelta ${x.round}</div></div>`).join(""):'<span class="tag">No hay vueltas registradas en este día.</span>'}
+function renderCalendar(){let y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();$("calendarTitle").textContent=calendarMonth.toLocaleDateString("es-ES",{month:"long",year:"numeric"});let first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();let cells=[];["L","M","X","J","V","S","D"].forEach(x=>cells.push(`<div class="calendar-weekday">${x}</div>`));for(let i=0;i<42;i++){let dayNum,dt,other=false;if(i<offset){dayNum=prevDays-offset+i+1;dt=new Date(y,m-1,dayNum);other=true}else if(i>=offset+days){dayNum=i-offset-days+1;dt=new Date(y,m+1,dayNum);other=true}else{dayNum=i-offset+1;dt=new Date(y,m,dayNum)}let keyDate=localDateKey(dt),has=roundsOnDay(keyDate).length>0||!!(dailyGoals[keyDate]&&dailyGoals[keyDate].length);cells.push(`<button type="button" class="calendar-day ${other?"other":""} ${keyDate===selectedDay?"selected":""} ${has?"has-activity":""}" data-calendar-day="${keyDate}">${dayNum}</button>`)}$("calendarGrid").innerHTML=cells.join("");document.querySelectorAll("[data-calendar-day]").forEach(b=>b.onclick=()=>{selectedDay=b.dataset.calendarDay;let [yy,mm]=selectedDay.split("-").map(Number);calendarMonth=new Date(yy,mm-1,1);renderCalendar();renderGoals();renderActivity()})}
+$("prevMonth").onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()};$("nextMonth").onclick=()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()};
+function addDailyGoal(){let v=$("newGoal").value.trim();if(!v)return;if(!dailyGoals[selectedDay])dailyGoals[selectedDay]=[];dailyGoals[selectedDay].push({text:v,done:false});$("newGoal").value="";saveGoals();renderGoals();renderCalendar()}
+$("addGoal").onclick=addDailyGoal;$("newGoal").addEventListener("keydown",e=>{if(e.key==="Enter")addDailyGoal()});
+
 // Migración única: al insertar Oncología de vejiga tras testículo, desplaza los datos
 // de los temas posteriores para conservar vueltas y notas ya guardadas.
 if(!state._oncoBladderSplitV1){
@@ -246,7 +294,7 @@ return `<button class="subject ${selected===i?"active":""} ${s.name==="Farma"?"f
 document.querySelectorAll("[data-sub]").forEach(b=>b.onclick=()=>{selected=+b.dataset.sub;render()});
 let s=subjects[selected],sd=s.topics.reduce((a,x,j)=>a+get(s.name,j).rounds.filter(Boolean).length,0),sp=pct(sd/s.topics.reduce((a,t,j)=>a+roundCount(s,j),0));$("subjectname").textContent=s.name;$("subpercent").textContent=sp+"% de progreso";$("subbar").style.width=sp+"%";
 let q=$("search").value.toLowerCase();$("topics").innerHTML=s.topics.map((t,i)=>({t,i})).filter(x=>x.t.toLowerCase().includes(q)).map(({t,i})=>{let d=get(s.name,i),c=d.rounds.filter(Boolean).length;return `<div class="topic"><div class="topic-title">${escapeHTML(t)}</div><div class="rounds">${d.rounds.map((v,j)=>{let note=(d.notes&&d.notes[j])||"";return `<span class="round-wrap"><button class="round ${v?"done":""}" data-topic="${i}" data-round="${j}" aria-label="Vuelta ${j+1} ${v?"hecha":"pendiente"}">${v?"✓":j+1}</button><button class="note-btn ${note.trim()?"has-note":""}" data-note-topic="${i}" data-note-round="${j}" aria-label="Notas de la vuelta ${j+1}" title="Notas de la vuelta ${j+1}">${note.trim()?"📝":"＋"}</button></span>`}).join("")}</div></div>`}).join("")||'<p class="tag">No hay temas con esa búsqueda.</p>';
-document.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>{let i=+b.dataset.topic,j=+b.dataset.round,d=get(s.name,i);if(d.rounds[j]){d.rounds[j]=false;state[k(s.name,i)]=d;save();render();return}d.rounds[j]=true;state[k(s.name,i)]=d;save();render();let line=jokeFor(s.name,s.topics[i],j);showMessage(line);});
+document.querySelectorAll("[data-topic]").forEach(b=>b.onclick=()=>{let i=+b.dataset.topic,j=+b.dataset.round,d=get(s.name,i);if(!Array.isArray(d.roundDates))d.roundDates=[];if(d.rounds[j]){d.rounds[j]=false;d.roundDates[j]=null;state[k(s.name,i)]=d;save();render();renderCalendar();renderActivity();return}d.rounds[j]=true;d.roundDates[j]=localDateKey(new Date());state[k(s.name,i)]=d;save();selectedDay=d.roundDates[j];calendarMonth=new Date();calendarMonth.setDate(1);render();renderCalendar();renderGoals();renderActivity();let line=jokeFor(s.name,s.topics[i],j);showMessage(line);});
  document.querySelectorAll("[data-note-topic]").forEach(b=>b.onclick=()=>openRoundNote(s.name,+b.dataset.noteTopic,+b.dataset.noteRound));
 }
 let noteTarget=null;
@@ -268,7 +316,7 @@ $("saveNote").addEventListener("click",()=>{
 $("cancelNote").addEventListener("click",()=>{$("noteDialog").close();noteTarget=null;});
 $("search").addEventListener("input",render);
 document.querySelectorAll("[data-mood]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-mood]").forEach(x=>x.classList.toggle("active",x===b));let mood=b.dataset.mood;let list=[...moodLines[mood].map(cleanAdvice),...extraMoodLines[mood]];let entry=cyclePick("areola_advice_cycle_"+mood,list);showMessage(entry,cyclePick("areola_song_cycle_"+mood,[...moodSongs[mood],...songs]));});
-render();
+render();renderCalendar();renderGoals();renderActivity();
 </script>
 <script>
 (function(){
